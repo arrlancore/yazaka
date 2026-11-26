@@ -9,6 +9,12 @@ import { appLocale, appUrl, brandName } from "@/config";
 import MobilePage from "@/components/ui/mobile-page";
 import HeaderMobilePage from "@/components/ui/header-mobile-page";
 import { notFound } from "next/navigation";
+import JsonLd from "@/components/json-ld";
+import {
+  aliasText,
+  breadcrumbJsonLd,
+  truncateAtWord,
+} from "@/lib/seo/quran-seo";
 
 interface PageProps {
   params: Promise<{
@@ -54,8 +60,13 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
       };
     }
 
-    const title = `Ayat ${ayatNumber} - Surah ${surahName} (${surahNameEn}) | Quran Online`;
-    const description = `${verse.translation.id.substring(0, 160)}... - Baca dan pahami ayat ${ayatNumber} dari Surah ${surahName} dengan terjemahan bahasa Indonesia.`;
+    const title = `Surah ${surahName} Ayat ${ayatNumber}: Arab, Latin & Terjemahan`;
+    const description = `Surah ${surahName}${aliasText(
+      parseInt(number)
+    )} ayat ${ayatNumber}: teks Arab, latin dan artinya. "${truncateAtWord(
+      verse.translation.id,
+      110
+    )}" Lengkap dengan audio dan tafsir.`;
 
     return {
       title,
@@ -139,6 +150,20 @@ async function AyatDetailPage(props: PageProps) {
 
     return (
       <>
+        <JsonLd
+          data={breadcrumbJsonLd([
+            { name: "Beranda", url: appUrl },
+            { name: "Al-Quran", url: `${appUrl}/quran` },
+            {
+              name: `Surah ${surah.name.transliteration.id}`,
+              url: `${appUrl}/quran/surah/${params.id}`,
+            },
+            {
+              name: `Ayat ${ayatNumber}`,
+              url: `${appUrl}/quran/surah/${params.id}/ayat/${ayatNumber}`,
+            },
+          ])}
+        />
         <MobilePage>
           <HeaderMobilePage
             title={`Ayat ${ayatNumber}`}

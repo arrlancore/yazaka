@@ -6,6 +6,8 @@ import { DoaItem } from "@/types/doa";
 import { getAllDoa, getDoaBySlug } from "@/lib/doa-utils";
 import MobilePage from "@/components/ui/mobile-page";
 import DoaDetailHeader from "@/components/doa/DoaDetailHeader";
+import JsonLd from "@/components/json-ld";
+import { breadcrumbJsonLd, truncateAtWord } from "@/lib/seo/quran-seo";
 
 interface PageProps {
   params: Promise<{
@@ -33,12 +35,19 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
     };
   }
 
+  const title = `${doa.nama}: Bacaan Arab, Latin & Artinya`;
+  const description = `${doa.nama} - teks Arab, latin dan artinya. ${truncateAtWord(
+    doa.idn,
+    110
+  )}`;
+
   return {
-    title: `${doa.nama} | Doa dan Dzikir`,
-    description: `${doa.nama} - ${doa.idn.substring(0, 150)}...`,
+    title,
+    description,
+    alternates: { canonical: `${appUrl}/doa/${params.slug}` },
     openGraph: {
-      title: `${doa.nama} | Doa dan Dzikir`,
-      description: `${doa.nama} - ${doa.idn.substring(0, 150)}...`,
+      title,
+      description,
       url: `${appUrl}/doa/${params.slug}`,
       siteName: brandName,
       locale: appLocale,
@@ -46,8 +55,8 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
-      title: `${doa.nama} | Doa dan Dzikir`,
-      description: `${doa.nama} - ${doa.idn.substring(0, 150)}...`,
+      title,
+      description,
     },
     keywords: [
       doa.nama,
@@ -69,6 +78,13 @@ async function DoaDetailPage(props: PageProps) {
 
   return (
     <MobilePage>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Beranda", url: appUrl },
+          { name: "Doa", url: `${appUrl}/doa` },
+          { name: doa.nama, url: `${appUrl}/doa/${params.slug}` },
+        ])}
+      />
       <DoaDetailHeader title={doa.nama} />
       <main className="flex flex-col pb-4">
         <div className="px-4 space-y-4 sm:container sm:px-0 sm:max-w-2xl sm:mx-auto">

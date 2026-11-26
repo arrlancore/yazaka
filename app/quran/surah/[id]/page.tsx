@@ -7,6 +7,8 @@ import MobilePage from "@/components/ui/mobile-page";
 import HeaderMobilePage from "@/components/ui/header-mobile-page";
 import { Button } from "@/components/ui/button";
 import { Book } from "lucide-react";
+import JsonLd from "@/components/json-ld";
+import { aliasText, breadcrumbJsonLd } from "@/lib/seo/quran-seo";
 
 const mapToSurahDetail = (surah: Surah): SurahDetailProps => {
   return {
@@ -65,13 +67,18 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   );
   const surahName = surahDetail.data.name.transliteration.id;
   const surahNameEn = surahDetail.data.name.transliteration.en;
+  const title = `Surah ${surahName}: Bacaan Arab, Latin & Terjemahan`;
+  const description = `Baca Surah ${surahName} (${surahNameEn})${aliasText(
+    parseInt(number)
+  )}, surah ke-${number} dalam Al-Quran: teks Arab, latin, terjemahan Indonesia, audio dan tafsir.`;
 
   return {
-    title: `Surah ${surahName} (${surahNameEn}) | Quran Online`,
-    description: `Baca Surah ${surahName} (${surahNameEn}) secara online dengan terjemahan bahasa Indonesia. Surah ke-${number} dalam Al-Quran.`,
+    alternates: { canonical: `${appUrl}/quran/surah/${params.id}` },
+    title,
+    description,
     openGraph: {
-      title: `Surah ${surahName} (${surahNameEn}) | Quran Online`,
-      description: `Baca Surah ${surahName} (${surahNameEn}) secara online dengan terjemahan bahasa Indonesia. Surah ke-${number} dalam Al-Quran.`,
+      title,
+      description,
       url: `${appUrl}/quran/surah/${params.id}`,
       siteName: brandName,
       locale: appLocale,
@@ -79,8 +86,8 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
-      title: `Surah ${surahName} (${surahNameEn}) | Quran Online`,
-      description: `Baca Surah ${surahName} (${surahNameEn}) secara online dengan terjemahan bahasa Indonesia. Surah ke-${number} dalam Al-Quran.`,
+      title,
+      description,
     },
   };
 }
@@ -95,6 +102,16 @@ async function SurahDetailPage(props: PageProps) {
 
   return (
     <>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Beranda", url: appUrl },
+          { name: "Al-Quran", url: `${appUrl}/quran` },
+          {
+            name: `Surah ${surah.name.transliteration.id}`,
+            url: `${appUrl}/quran/surah/${params.id}`,
+          },
+        ])}
+      />
       <MobilePage>
         <HeaderMobilePage
           title={`${surah.number}. ${surah.name.transliteration.id}`}
