@@ -59,10 +59,14 @@ export default function LandingPage() {
           <EnhancedPrayerWidget />
         </div>
         <div className="px-4 space-y-4 sm:container sm:px-0">
-          <InstallPrompt variant="card" />
+          <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
+            <span className="font-semibold text-foreground">{appSlogan}.</span>{" "}
+            {appDescription}
+          </p>
           <AppList />
           <TaskTracker />
           <QuranLastRead />
+          <InstallPrompt variant="card" />
         </div>
       </main>
     </HomepageWrapper>

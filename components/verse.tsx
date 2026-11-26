@@ -12,7 +12,6 @@ import {
   Bookmark,
   BookmarkCheck,
   Book,
-  Share2,
   Play,
   Pause,
   ChevronDown,
@@ -46,6 +45,8 @@ interface VerseProps {
   isWebKit: boolean;
   surahNumber?: number;
   surahName?: string;
+  /** Standalone ayat page: larger Arabic, no card chrome. */
+  hero?: boolean;
 }
 
 const Verse = ({
@@ -65,7 +66,9 @@ const Verse = ({
   isWebKit = false,
   surahNumber,
   surahName,
+  hero = false,
 }: VerseProps) => {
+  const arabicSize = hero ? "clamp(38px, 8vw, 48px)" : "36px";
   const [isPlaying, setIsPlaying] = useState(false);
   const [showTafsir, setShowTafsir] = useState(false);
   const [audio, setAudio] = useState<HTMLAudioElement | null>(null);
@@ -145,12 +148,8 @@ const Verse = ({
   return (
     <Card
       id={number + ""}
-      className={`sm:mb-4 shadow-none sm:shadow-sm rounded-none sm:rounded backdrop-blur-sm border-0 sm:border sm:border-border relative
-        ${
-          number % 2 === 0
-            ? "bg-slate-50/80 dark:bg-slate-800/30"
-            : "bg-white/80  dark:bg-slate-900/20"
-        }
+      className={`shadow-none rounded-none border-0 bg-transparent relative
+        ${hero ? "" : "border-b border-border"}
         ${isLastRead ? "ring-2 ring-primary ring-offset-2 ring-offset-background" : ""}`}
     >
       <CardContent className="p-3 sm:p-6">
@@ -170,8 +169,9 @@ const Verse = ({
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 rounded-full"
+                      className="h-11 w-11 rounded-full"
                       onClick={togglePlay}
+                      aria-label={isPlaying ? "Jeda audio" : "Putar audio"}
                     >
                       {isPlaying ? (
                         <Pause className="h-4 w-4" />
@@ -181,7 +181,7 @@ const Verse = ({
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>
-                    {isPlaying ? "Pause Audio" : "Play Audio"}
+                    {isPlaying ? "Jeda audio" : "Putar audio"}
                   </TooltipContent>
                 </Tooltip>
               )}
@@ -192,8 +192,9 @@ const Verse = ({
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 rounded-full"
+                      className="h-11 w-11 rounded-full"
                       onClick={() => onBookmark(number)}
+                      aria-label={isBookmarked ? "Hapus penanda" : "Tambah penanda"}
                     >
                       {isBookmarked ? (
                         <BookmarkCheck className="h-4 w-4 text-primary" />
@@ -203,7 +204,7 @@ const Verse = ({
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>
-                    {isBookmarked ? "Remove Bookmark" : "Add Bookmark"}
+                    {isBookmarked ? "Hapus penanda" : "Tambah penanda"}
                   </TooltipContent>
                 </Tooltip>
               )}
@@ -215,7 +216,8 @@ const Verse = ({
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8 rounded-full"
+                        className="h-11 w-11 rounded-full"
+                        aria-label="Opsi lainnya"
                       >
                         <MoreVertical className="h-4 w-4" />
                       </Button>
@@ -250,9 +252,9 @@ const Verse = ({
         {/* Arabic Text */}
         {arabicTajweed ? (
           <div
-            className="text-right text-foreground/80 mb-6 leading-loose select-none"
+            className="text-right text-foreground/80 mb-6 leading-loose"
             style={{
-              fontSize: "36px",
+              fontSize: arabicSize,
               lineHeight: 2,
               fontFamily: "Kitab, 'Scheherazade New', serif",
               direction: "rtl",
@@ -263,9 +265,9 @@ const Verse = ({
           />
         ) : (
           <p
-            className="text-right text-foreground/80 mb-6 leading-loose select-none"
+            className="text-right text-foreground/80 mb-6 leading-loose"
             style={{
-              fontSize: "36px",
+              fontSize: arabicSize,
               fontFamily: "'Uthmanic Hafs', 'Scheherazade New', serif",
               lineHeight: 2,
               direction: "rtl",
@@ -277,7 +279,7 @@ const Verse = ({
 
         {/* Transliteration */}
         {transliteration && (
-          <p className="text-sm text-muted-foreground/70 italic mb-2 leading-relaxed">
+          <p className="text-sm text-muted-foreground italic mb-2 leading-relaxed">
             {transliteration}
           </p>
         )}
@@ -315,7 +317,7 @@ const Verse = ({
 
         {/* Last Read Indicator */}
         {isLastRead && (
-          <div className="absolute -top-3 left-4 bg-primary text-primary-foreground text-xs text-[10px] px-2 py-1 rounded-full">
+          <div className="absolute -top-3 left-4 bg-primary text-primary-foreground text-xs px-2 py-1 rounded-full">
             Terakhir Dibaca
           </div>
         )}

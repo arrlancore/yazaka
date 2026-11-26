@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import HeaderMobilePage from "@/components/ui/header-mobile-page";
 import { Button } from "@/components/ui/button";
@@ -9,11 +10,14 @@ import { Search } from "lucide-react";
 function SearchButton() {
   return (
     <Button
+      asChild
       variant="ghost"
       size="icon"
-      className="rounded-full hover:bg-white/20"
+      className="h-11 w-11 rounded-full hover:bg-white/20"
     >
-      <Search size={20} />
+      <Link href="/doa" aria-label="Cari doa">
+        <Search size={20} />
+      </Link>
     </Button>
   );
 }

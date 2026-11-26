@@ -11,7 +11,7 @@ interface DoaDetailProps {
 const DoaDetail: React.FC<DoaDetailProps> = ({ doa }) => {
   return (
     <div className="space-y-6">
-      <DoaCard index={1} doa={doa} />
+      <DoaCard index={1} doa={doa} single />
       <div className="pb-8" />
     </div>
   );

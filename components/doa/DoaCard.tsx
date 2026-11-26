@@ -11,9 +11,12 @@ import { isFavorite, toggleFavorite } from "@/lib/doa-client-utils";
 interface DoaCardProps {
   index: number;
   doa: DoaItem;
+  /** Standalone doa page: the doa is the page, so no list number, h1 title, hero Arabic. */
+  single?: boolean;
 }
 
-const DoaCard: React.FC<DoaCardProps> = ({ index, doa }) => {
+const DoaCard: React.FC<DoaCardProps> = ({ index, doa, single = false }) => {
+  const TitleTag = single ? "h1" : "h2";
   const [showSource, setShowSource] = useState(false);
   const [copied, setCopied] = useState(false);
   const [fav, setFav] = useState<boolean>(false);
@@ -58,17 +61,23 @@ const DoaCard: React.FC<DoaCardProps> = ({ index, doa }) => {
 
   return (
     <Card
-      className={`sm:mb-4 shadow-none sm:shadow-sm rounded-none sm:rounded border-0 sm:border sm:border-border relative bg-white/80 dark:bg-slate-900/20`}
+      className={
+        single
+          ? "shadow-none rounded-none border-0 bg-transparent relative"
+          : "sm:mb-4 shadow-none sm:shadow-sm rounded-none sm:rounded border-0 sm:border sm:border-border relative bg-white/80 dark:bg-slate-900/20"
+      }
     >
       <CardContent className="p-4 sm:p-6">
         {/* Header */}
         <div className="flex justify-between items-start mb-4">
           <div className="flex items-center gap-3">
-            <Badge variant="outline" className="text-lg font-bold min-w-[40px] justify-center">
-              {index}
-            </Badge>
+            {!single && (
+              <Badge variant="outline" className="text-lg font-bold min-w-[40px] justify-center">
+                {index}
+              </Badge>
+            )}
             <div>
-              <h2 className="text-xl font-bold leading-tight">{doa.nama}</h2>
+              <TitleTag className="text-xl font-bold leading-tight text-balance">{doa.nama}</TitleTag>
               {doa.tag?.length > 0 && (
                 <div className="flex flex-wrap gap-2 mt-2">
                   {doa.tag.map((tag, i) => (
@@ -81,11 +90,11 @@ const DoaCard: React.FC<DoaCardProps> = ({ index, doa }) => {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center -mr-2 shrink-0">
             <Button
               variant="ghost"
               size="sm"
-              className="rounded-full"
+              className="h-11 w-11 rounded-full"
               aria-label={fav ? "Hapus dari favorit" : "Tambah ke favorit"}
               onClick={(e) => {
                 e.stopPropagation();
@@ -96,10 +105,10 @@ const DoaCard: React.FC<DoaCardProps> = ({ index, doa }) => {
             >
               <Heart className={`h-4 w-4 ${fav ? 'text-red-500 fill-red-500' : ''}`} />
             </Button>
-            <Button variant="ghost" size="sm" className="rounded-full" onClick={handleShare}>
+            <Button variant="ghost" size="sm" className="h-11 w-11 rounded-full" aria-label="Bagikan doa" onClick={handleShare}>
               <Share2 className="h-4 w-4" />
             </Button>
-            <Button variant="ghost" size="sm" className="rounded-full" onClick={handleCopy}>
+            <Button variant="ghost" size="sm" className="h-11 w-11 rounded-full" aria-label={copied ? "Doa tersalin" : "Salin doa"} onClick={handleCopy}>
               {copied ? <Check className="h-4 w-4 text-primary" /> : <Copy className="h-4 w-4" />}
             </Button>
           </div>
@@ -107,9 +116,11 @@ const DoaCard: React.FC<DoaCardProps> = ({ index, doa }) => {
 
         {/* Arabic */}
         <p
-          className="text-right text-foreground/80 mb-6 leading-loose select-none"
+          className={`text-right text-foreground/90 leading-loose ${
+            single ? "mt-8 mb-10 pb-8 border-b border-border" : "mb-6"
+          }`}
           style={{
-            fontSize: "32px",
+            fontSize: single ? "clamp(34px, 7vw, 44px)" : "32px",
             fontFamily: "var(--font-scheherazade), var(--font-noto-naskh), 'Uthmanic Hafs', serif",
             lineHeight: 2,
             direction: "rtl",
@@ -120,7 +131,7 @@ const DoaCard: React.FC<DoaCardProps> = ({ index, doa }) => {
 
         {/* Latin transliteration */}
         {doa.tr && (
-          <p className="text-sm text-muted-foreground/70 italic mb-2 leading-relaxed">
+          <p className="text-sm text-muted-foreground italic mb-2 leading-relaxed">
             {doa.tr}
           </p>
         )}

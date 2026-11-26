@@ -54,26 +54,20 @@ const AyatDetail: React.FC<AyatDetailProps> = ({
   }, [verse.number]);
 
   return (
-    <Card className="border-none sm:border transition-all duration-300 bg-gradient-to-br from-primary/10 via-background to-primary/10 shadow-none sm:shadow-lg text-foreground rounded-b-[2rem] p-0">
+    <Card className="border-none shadow-none bg-background text-foreground rounded-none p-0">
       <CardContent className="p-0">
-        {/* Surah Info Header */}
-        <div className="bg-primary/5 p-4 text-center border-b">
-          <h1 className="text-lg font-semibold mb-1">
-            {surahNumber}. {surahName}
+        {/* Compact title: the verse is the hero, surah details follow below it */}
+        <div className="px-4 pt-6 pb-2 sm:px-6">
+          <h1 className="text-base font-semibold text-muted-foreground">
+            Surah {surahName} Ayat {verse.number}
           </h1>
-          <p className="text-sm text-muted-foreground">
-            {surahArabicName} • {surahMeaning}
-          </p>
-          <p className="text-xs text-muted-foreground mt-1">
-            {surahType} • {totalVerses} Ayat
-          </p>
         </div>
 
         {isSafari && (
           <Alert variant="default" className="my-4 mx-4">
             <AlertCircle className="h-4 w-4" />
             <AlertDescription>
-              Tampilan Al-Qur'an ini lebih optimal jika dibuka menggunakan
+              Tampilan Al-Qur&apos;an ini lebih optimal jika dibuka menggunakan
               browser Firefox, Chrome, atau Edge untuk pengalaman yang lebih
               baik.
             </AlertDescription>
@@ -97,16 +91,21 @@ const AyatDetail: React.FC<AyatDetailProps> = ({
             }
             onSetLastRead={(ayatNumber) => handleSetLastRead(ayatNumber)}
             isWebKit={isWebKit}
+            hero
           />
 
-          {/* Meta Information */}
-          <div className="mt-4 p-3 bg-primary/10 text-muted-foreground flex justify-between items-center rounded">
-            <span className="flex items-center text-xs">
-              Halaman {verse.meta.page}
-            </span>
-            <span className="flex items-center text-xs">
-              Juz {verse.meta.juz}
-            </span>
+          {/* Surah context, below the verse */}
+          <div className="mt-2 px-4 sm:px-6 py-4 border-t border-border text-sm text-muted-foreground">
+            <p className="font-medium text-foreground">
+              {surahNumber}. {surahName}{" "}
+              <span className="font-normal text-muted-foreground">
+                · {surahArabicName} · {surahMeaning}
+              </span>
+            </p>
+            <p className="mt-1 text-xs">
+              {surahType} · {totalVerses} Ayat · Halaman {verse.meta.page} · Juz{" "}
+              {verse.meta.juz}
+            </p>
           </div>
         </div>
 
