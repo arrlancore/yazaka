@@ -1,7 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /api/
-Disallow: /_next/static/
 
 # Block search results and filtering
 Disallow: */?s=
